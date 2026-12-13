@@ -23,13 +23,22 @@ async function isPurchasable(productId: string): Promise<boolean> {
   return Boolean(product?.stock);
 }
 
-export async function addToCartAction(formData: FormData) {
+export type AddToCartResult = { ok: true } | { ok: false; reason: "invalid" | "unavailable" };
+
+/**
+ * Returns what happened rather than nothing, so the button can tell the
+ * visitor. It used to return void: a refused add (an item that had just gone
+ * out of stock) looked exactly like a successful one, and both looked like
+ * nothing happening at all.
+ */
+export async function addToCartAction(formData: FormData): Promise<AddToCartResult> {
   const productId = String(formData.get("productId") ?? "");
-  const qty = Number(formData.get("qty") ?? 1) || 1;
-  if (!productId) return;
-  if (!(await isPurchasable(productId))) return;
+  const qty = Math.max(1, Math.floor(Number(formData.get("qty") ?? 1)) || 1);
+  if (!productId) return { ok: false, reason: "invalid" };
+  if (!(await isPurchasable(productId))) return { ok: false, reason: "unavailable" };
   await addToCart(productId, qty);
   revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 export async function incCartAction(formData: FormData) {

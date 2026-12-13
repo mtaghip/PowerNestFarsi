@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Product } from "@prisma/client";
 import { css } from "@/lib/css";
 import { fa, stars } from "@/lib/format";
-import { addToCartAction } from "@/app/actions";
+import AddToCartButton from "@/components/AddToCartButton";
 import CompareToggle from "@/components/CompareToggle";
 
 export default function ProductCard({
@@ -71,28 +71,12 @@ export default function ProductCard({
         </div>
 
         {variant === "featured" ? (
-          <form action={addToCartAction}>
-            <input type="hidden" name="productId" value={product.id} />
-            <button
-              type="submit"
-              disabled={!product.stock}
-              style={css`border:0;background:${product.stock ? "#0F5B52" : "#CBD9D6"};color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:${product.stock ? "pointer" : "not-allowed"};width:100%`}
-            >
-              {product.stock ? "افزودن به سبد خرید" : "ناموجود"}
-            </button>
-          </form>
+          <AddToCartButton productId={product.id} inStock={product.stock} label="افزودن به سبد خرید" />
         ) : (
-          <div style={css`display:flex;gap:8px`}>
-            <form action={addToCartAction} style={css`flex:1`}>
-              <input type="hidden" name="productId" value={product.id} />
-              <button
-                type="submit"
-                disabled={!product.stock}
-                style={css`width:100%;border:0;background:${product.stock ? "#0F5B52" : "#CBD9D6"};color:#fff;padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:${product.stock ? "pointer" : "not-allowed"}`}
-              >
-                {product.stock ? "افزودن به سبد" : "ناموجود"}
-              </button>
-            </form>
+          <div style={css`display:flex;gap:8px;align-items:flex-start`}>
+            <div style={css`flex:1;min-width:0`}>
+              <AddToCartButton productId={product.id} inStock={product.stock} label="افزودن به سبد" />
+            </div>
             <CompareToggle productId={product.id} />
           </div>
         )}

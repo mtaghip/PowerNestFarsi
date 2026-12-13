@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { css } from "@/lib/css";
 import { fa, faNum, stars } from "@/lib/format";
-import { addToCartAction } from "@/app/actions";
+import AddToCartButton from "@/components/AddToCartButton";
 import type { Product, Review } from "@prisma/client";
 
 const teal = "#0F5B52";
@@ -35,20 +35,12 @@ export default function ProductDetail({
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<"spec" | "install" | "reviews">("spec");
-  const [pending, startTransition] = useTransition();
 
   const tabs: { v: typeof tab; n: string }[] = [
     { v: "spec", n: "مشخصات فنی" },
     { v: "install", n: "نصب و راه‌اندازی" },
     { v: "reviews", n: "دیدگاه کاربران" },
   ];
-
-  function add() {
-    const fd = new FormData();
-    fd.set("productId", product.id);
-    fd.set("qty", String(qty));
-    startTransition(() => addToCartAction(fd));
-  }
 
   return (
     <>
@@ -116,7 +108,7 @@ export default function ProductDetail({
               </div>
             </div>
             <div style={css`font-size:12.5px;color:#7C8F8C;margin-bottom:18px`}>قیمت با احتساب مالیات · امکان پرداخت اقساطی تا ۱۲ ماه</div>
-            <div className="r-wrap" style={css`display:flex;gap:10px`}>
+            <div className="r-wrap" style={css`display:flex;gap:10px;align-items:flex-start`}>
               <div style={css`display:flex;align-items:center;border:1px solid #CBD9D6;border-radius:10px;background:#fff`}>
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -132,13 +124,15 @@ export default function ProductDetail({
                   +
                 </button>
               </div>
-              <button
-                onClick={add}
-                disabled={pending || !product.stock}
-                style={css`flex:1;border:0;background:#0F5B52;color:#fff;padding:15px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;opacity:${pending || !product.stock ? "0.6" : "1"}`}
-              >
-                افزودن به سبد خرید
-              </button>
+              <div style={css`flex:1;min-width:180px`}>
+                <AddToCartButton
+                  productId={product.id}
+                  inStock={product.stock}
+                  quantity={qty}
+                  label="افزودن به سبد خرید"
+                  size="large"
+                />
+              </div>
               <a
                 href={`/consult?product=${encodeURIComponent(product.slug)}`}
                 style={css`border:1px solid #CBD9D6;background:#fff;color:#12211F;padding:15px 20px;border-radius:11px;font-size:14.5px;font-weight:600;cursor:pointer;text-decoration:none;display:flex;align-items:center`}
