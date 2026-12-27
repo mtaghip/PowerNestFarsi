@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { setAdminSession, clearAdminSession, isAdminAuthed } from "@/lib/session";
@@ -76,6 +76,7 @@ export async function createProductAction(formData: FormData) {
     if (isDuplicateSlugError(err)) redirect("/admin/products/new?error=duplicate-slug");
     throw err;
   }
+  updateTag("catalog");
   revalidatePath("/", "layout");
   revalidatePath("/admin");
   redirect("/admin");
@@ -91,6 +92,7 @@ export async function updateProductAction(formData: FormData) {
     if (isDuplicateSlugError(err)) redirect(`/admin/products/${id}/edit?error=duplicate-slug`);
     throw err;
   }
+  updateTag("catalog");
   revalidatePath("/", "layout");
   revalidatePath("/admin");
   redirect("/admin");
@@ -100,6 +102,7 @@ export async function deleteProductAction(formData: FormData) {
   await assertAdmin();
   const id = String(formData.get("id") ?? "");
   await prisma.product.delete({ where: { id } });
+  updateTag("catalog");
   revalidatePath("/", "layout");
   revalidatePath("/admin");
 }
@@ -110,6 +113,7 @@ export async function toggleStockAction(formData: FormData) {
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) return;
   await prisma.product.update({ where: { id }, data: { stock: !product.stock } });
+  updateTag("catalog");
   revalidatePath("/", "layout");
   revalidatePath("/admin");
 }

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { css } from "@/lib/css";
 import { prisma } from "@/lib/prisma";
+import { unavailable } from "@/lib/storefront";
+import PhoneEnquiry from "@/components/PhoneEnquiry";
 import { PHONE_DISPLAY, OFFICE_HOURS } from "@/lib/contact";
 import ConsultForm from "@/components/ConsultForm";
 
@@ -17,19 +19,24 @@ export const metadata: Metadata = {
 export default async function ConsultPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string; product?: string }>;
+  searchParams: Promise<{ sent?: string; offline?: string; product?: string }>;
 }) {
-  const { sent, product: productSlug } = await searchParams;
+  const { sent, offline, product: productSlug } = await searchParams;
+  if (offline) return <PhoneEnquiry title="ثبت درخواست تأیید نشد. لطفاً با ما تماس بگیرید." />;
 
   // Arriving from a product page's استعلام button. Look the product up rather
   // than trusting the slug in the URL, so a bad or stale link just renders the
   // ordinary form instead of naming a product that does not exist.
-  const product = productSlug
-    ? await prisma.product.findUnique({
+  // Check connectivity before offering a form that needs to save a lead.
+  const product = sent
+    ? null
+    : !productSlug
+    ? await prisma.$queryRaw`SELECT 1`.then(() => null).catch(unavailable)
+    : await prisma.product.findUnique({
         where: { slug: productSlug },
         select: { slug: true, name: true, brand: true },
-      })
-    : null;
+      }).catch(unavailable);
+  if (product === undefined) return <PhoneEnquiry title="برای مشاوره تلفنی با ما تماس بگیرید" />;
 
   return (
     <div className="r-pad" style={css`max-width:1080px;margin:0 auto;padding:34px 24px 64px`}>

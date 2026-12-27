@@ -3,6 +3,7 @@
 import { randomInt } from "crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { unavailable } from "@/lib/storefront";
 import { prisma } from "@/lib/prisma";
 import { addToCart, decrementInCart, removeFromCart, getCartWithItems, clearCart } from "@/lib/cart";
 
@@ -65,7 +66,8 @@ export async function removeCartAction(formData: FormData) {
 
 export async function addPackageAction(formData: FormData) {
   const productSlug = String(formData.get("productSlug") ?? "");
-  const product = await prisma.product.findUnique({ where: { slug: productSlug } });
+  const product = await prisma.product.findUnique({ where: { slug: productSlug } }).catch(unavailable);
+  if (product === undefined) redirect("/consult");
   if (product?.stock) {
     await addToCart(product.id, 1);
   }
@@ -137,6 +139,9 @@ export async function submitConsultAction(formData: FormData) {
 
   await prisma.lead.create({
     data: { name, phone, company, city, projectType, message, productSlug },
+  }).catch((error) => {
+    unavailable(error);
+    redirect("/consult?offline=1");
   });
 
   redirect("/consult?sent=1");

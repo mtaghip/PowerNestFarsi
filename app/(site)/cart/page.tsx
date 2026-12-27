@@ -5,6 +5,8 @@ import { css } from "@/lib/css";
 import { fa, faNum } from "@/lib/format";
 import { getCartWithItems } from "@/lib/cart";
 import { incCartAction, decCartAction, removeCartAction } from "@/app/actions";
+import PhoneEnquiry from "@/components/PhoneEnquiry";
+import { unavailable } from "@/lib/storefront";
 import CheckoutForm from "@/components/CheckoutForm";
 
 const VAT_RATE = 0.09;
@@ -47,7 +49,8 @@ export default async function CartPage({
     );
   }
 
-  const cart = await getCartWithItems();
+  const cart = await getCartWithItems().catch(unavailable);
+  if (cart === undefined) return <PhoneEnquiry title="سبد خرید موقتاً در دسترس نیست" />;
   const items = cart?.items ?? [];
 
   if (items.length === 0) {

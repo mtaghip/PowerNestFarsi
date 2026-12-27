@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { css } from "@/lib/css";
 import { faNum } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
+import { getCatalog } from "@/lib/storefront";
+import PhoneEnquiry from "@/components/PhoneEnquiry";
 import { CATEGORIES } from "@/lib/categories";
 import { posts } from "@/lib/blog";
 import ProductCard from "@/components/ProductCard";
@@ -28,14 +29,10 @@ const whyUs = [
 ];
 
 export default async function HomePage() {
-  const [featured, categoryCounts] = await Promise.all([
-    prisma.product.findMany({ where: { slug: { in: FEATURED_SLUGS } } }),
-    prisma.product.groupBy({ by: ["category"], _count: { _all: true } }),
-  ]);
-  const orderedFeatured = FEATURED_SLUGS.map((slug) => featured.find((p) => p.slug === slug)).filter(
+  const products = await getCatalog();
+  const orderedFeatured = FEATURED_SLUGS.map((slug) => products?.find((p) => p.slug === slug)).filter(
     (p): p is NonNullable<typeof p> => Boolean(p)
   );
-  const countByCategory = new Map(categoryCounts.map((c) => [c.category, c._count._all]));
 
   // Tells search engines who runs the site and how to reach them. Deliberately
   // limited to details that are real: no logo (there is no logo image file
@@ -177,7 +174,7 @@ export default async function HomePage() {
               </div>
               <div style={css`font-size:14px;font-weight:600;line-height:1.5;color:#12211F`}>{c.name}</div>
               <div style={css`font-size:12px;color:#7C8F8C;margin-top:4px`}>
-                {faNum(countByCategory.get(c.name) ?? 0)} کالا
+                {products && `${faNum(products.filter((p) => p.category === c.name).length)} کالا`}
               </div>
             </Link>
           ))}
@@ -222,7 +219,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="r-pad" style={css`max-width:1280px;margin:0 auto;padding:48px 24px 0`}>
+      {products ? <section className="r-pad" style={css`max-width:1280px;margin:0 auto;padding:48px 24px 0`}>
         <div className="r-wrap" style={css`display:flex;align-items:baseline;gap:14px;margin-bottom:18px`}>
           <h2 style={css`margin:0;font-size:23px;font-weight:700`}>پرفروش‌ترین‌های این ماه</h2>
           <span style={css`flex:1`}></span>
@@ -235,7 +232,7 @@ export default async function HomePage() {
             <ProductCard key={p.id} product={p} variant="featured" />
           ))}
         </div>
-      </section>
+      </section> : <PhoneEnquiry />}
 
       <section className="r-pad" style={css`max-width:1280px;margin:0 auto;padding:52px 24px 0`}>
         <div className="r-cards-4" style={css`display:grid;grid-template-columns:repeat(4,1fr);gap:16px`}>

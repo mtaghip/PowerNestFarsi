@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { css } from "@/lib/css";
 import { faNum } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
+import { getCatalog } from "@/lib/storefront";
+import CatalogGuide from "@/components/CatalogGuide";
 import { CATEGORIES, type Category } from "@/lib/categories";
 import ProductCard from "@/components/ProductCard";
 import { PriceRangeFilter, StockFilter } from "@/components/ShopFilterControls";
@@ -49,12 +50,10 @@ export default async function ShopListing({ category, sp }: { category: Category
   const onlyStock = sp.stock === "1";
   const q = sp.q?.trim() ?? "";
 
-  const [allProducts, brandGroups] = await Promise.all([
-    prisma.product.findMany(),
-    prisma.product.groupBy({ by: ["brand"] }),
-  ]);
+  const allProducts = await getCatalog();
+  if (!allProducts) return <CatalogGuide category={category} />;
 
-  const brands = brandGroups.map((b) => b.brand).sort();
+  const brands = [...new Set(allProducts.map((p) => p.brand))].sort();
   const countIn = (c: string) => allProducts.filter((p) => p.category === c).length;
 
   let list = allProducts.filter(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import PhoneEnquiry from "@/components/PhoneEnquiry";
 import Image from "next/image";
 import Link from "next/link";
 import { css } from "@/lib/css";
@@ -16,19 +17,31 @@ export default function ComparePage() {
   const ids = useCompareIds();
   const [fetched, setFetched] = useState<Product[]>([]);
 
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     if (ids.length === 0) return;
     let cancelled = false;
     fetch(`/api/products?ids=${ids.join(",")}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Comparison unavailable");
+        return r.json();
+      })
       .then((data) => {
-        if (!cancelled) setFetched(data);
+        if (!cancelled) {
+          setFetched(data);
+          setFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
       });
     return () => {
       cancelled = true;
     };
   }, [ids]);
 
+  if (failed && ids.length) return <PhoneEnquiry title="مقایسه محصولات موقتاً در دسترس نیست" />;
   const products = fetched.filter((p) => ids.includes(p.id));
   const loading = ids.length > 0 && products.length === 0;
 

@@ -17,7 +17,7 @@ const navItems = [
   { href: "/consult", label: "مشاوره و استعلام", match: (p: string) => p === "/consult" },
 ];
 
-export default function Header({ cartCount }: { cartCount: number }) {
+export default function Header({ cartCount }: { cartCount: number | undefined }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -99,7 +99,7 @@ export default function Header({ cartCount }: { cartCount: number }) {
               <span
                 style={css`background:#EFA00B;color:#3A2600;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700`}
               >
-                {faNum(cartCount)}
+                {cartCount === undefined ? "–" : faNum(cartCount)}
               </span>
             </Link>
             <button

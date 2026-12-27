@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { css } from "@/lib/css";
-import { prisma } from "@/lib/prisma";
+import { getCatalog } from "@/lib/storefront";
+import CatalogGuide from "@/components/CatalogGuide";
+import { REAL_PRODUCT_SLUG, products } from "@/lib/seed-data";
 import { parseSpecs } from "@/lib/specs";
 import { categoryHref } from "@/lib/categories";
 import { siteUrl } from "@/lib/site-url";
@@ -14,11 +16,20 @@ import { getProductFaq } from "@/lib/product-faq";
 
 // generateMetadata and the page both need the product; cache() makes that one
 // database query per request rather than two.
-const getProduct = cache((slug: string) => prisma.product.findUnique({ where: { slug } }));
+const getProduct = cache(async (slug: string) => {
+  const catalog = await getCatalog();
+  return catalog ? catalog.find((p) => p.slug === slug) ?? null : undefined;
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
+  if (product === undefined) {
+    const battery = slug === REAL_PRODUCT_SLUG && products.find((p) => p.slug === slug);
+    return battery
+      ? { title: `${battery.name} | آشیانه انرژی`, description: excerpt(battery.description), alternates: { canonical: `/product/${slug}` } }
+      : { title: "استعلام محصول | آشیانه انرژی" };
+  }
   if (!product) return { title: "محصول پیدا نشد | آشیانه انرژی" };
 
   const description = excerpt(product.description);
@@ -43,13 +54,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
-  if (!product) notFound();
-
-  const reviews = await prisma.review.findMany({
-    where: { productId: product.id },
-    orderBy: { createdAt: "desc" },
-  });
+  const result = await getProduct(slug);
+  if (result === undefined) return <CatalogGuide slug={slug} />;
+  if (!result) notFound();
+  const { reviews, ...product } = result;
 
   // A product carrying real datasheet rows shows those. The generic rows in
   // the else-branch are placeholders inherited from the design prototype and
