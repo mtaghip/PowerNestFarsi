@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { css } from "@/lib/css";
-import { PHONE_DISPLAY } from "@/lib/contact";
+import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164 } from "@/lib/contact";
 
 export default function Footer() {
   return (
@@ -88,7 +88,9 @@ export default function Footer() {
           <div style={css`display:grid;gap:11px;font-size:13.5px`}>
             {/* text-align keeps it flush right with the rest of the column —
                 the ltr box would otherwise align its digits to the left. */}
-            <span style={css`direction:ltr;unicode-bidi:isolate;text-align:right`}>{PHONE_DISPLAY}</span>
+            <a href={`tel:${SUPPORT_PHONE_E164}`} style={css`direction:ltr;unicode-bidi:isolate;text-align:right;color:inherit`}>
+              {SUPPORT_PHONE_DISPLAY}
+            </a>
             <span>تهران، خیابان مطهری، پلاک ۱۴۲</span>
             <span>شنبه تا چهارشنبه ۹ تا ۱۸</span>
           </div>

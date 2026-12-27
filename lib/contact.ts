@@ -19,4 +19,8 @@ export const PHONE_DISPLAY = "۰۹۳۰-۴۳۷۳۵۵۶";
 /** For `tel:` and `wa.me` links, which need plain digits. */
 export const PHONE_E164 = "+989304373556";
 
+/** Technical support has a separate line from sales and WhatsApp. */
+export const SUPPORT_PHONE_DISPLAY = "۰۹۱۷-۳۰۵۷۳۰۱";
+export const SUPPORT_PHONE_E164 = "+989173057301";
+
 export const OFFICE_HOURS = "شنبه تا چهارشنبه ۹ تا ۱۸ · پنجشنبه ۹ تا ۱۳";
