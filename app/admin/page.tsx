@@ -3,6 +3,7 @@ import Image from "next/image";
 import { css } from "@/lib/css";
 import { fa } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { syncBatteryPrice } from "@/lib/battery-price";
 import { requireAdmin } from "@/lib/require-admin";
 import { toggleStockAction } from "@/app/admin/actions";
 import AdminTabs from "@/components/admin/AdminTabs";
@@ -11,6 +12,7 @@ import DeleteProductButton from "@/components/admin/DeleteProductButton";
 export default async function AdminProductsPage() {
   await requireAdmin();
   const products = await prisma.product.findMany({ orderBy: { createdAt: "desc" } });
+  await syncBatteryPrice(products);
 
   return (
     <div className="r-pad" style={css`max-width:1180px;margin:0 auto;padding:30px 24px 64px`}>

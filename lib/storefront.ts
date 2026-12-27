@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { syncBatteryPrice } from "@/lib/battery-price";
 
 // Reserve undefined for an unavailable database. A successful lookup may
 // legitimately return null (missing product or visitor with no cart).
@@ -23,8 +24,12 @@ export function unavailable(error: unknown): undefined {
 export function getCatalog() {
   const hour = Math.floor(Date.now() / 3_600_000);
   const loadCatalog = unstable_cache(
-    async () => prisma.product.findMany({ include: { reviews: { orderBy: { createdAt: "desc" } } } }),
-    ["public-catalog", String(hour)],
+    async () => {
+      const products = await prisma.product.findMany({ include: { reviews: { orderBy: { createdAt: "desc" } } } });
+      await syncBatteryPrice(products);
+      return products;
+    },
+    ["public-catalog-v2", String(hour)],
     { tags: ["catalog"], revalidate: 3600 }
   );
   return loadCatalog().catch(unavailable);

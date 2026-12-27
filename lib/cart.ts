@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { syncBatteryPrice } from "@/lib/battery-price";
 
 const COOKIE_NAME = "pn_cart_id";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 90; // 90 days
@@ -29,10 +30,12 @@ async function ensureCart(): Promise<string> {
 export async function getCartWithItems() {
   const cartId = await getCartId();
   if (!cartId) return null;
-  return prisma.cart.findUnique({
+  const cart = await prisma.cart.findUnique({
     where: { id: cartId },
     include: { items: { include: { product: true }, orderBy: { id: "asc" } } },
   });
+  if (cart) await syncBatteryPrice(cart.items.map((item) => item.product));
+  return cart;
 }
 
 export async function addToCart(productId: string, qty: number) {

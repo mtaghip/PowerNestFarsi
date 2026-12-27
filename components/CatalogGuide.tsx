@@ -2,13 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { CATEGORIES, type Category } from "@/lib/categories";
 import { css } from "@/lib/css";
+import { fa } from "@/lib/format";
 import { products, REAL_PRODUCT_SLUG } from "@/lib/seed-data";
 import { getProductFaq } from "@/lib/product-faq";
 import PhoneEnquiry from "./PhoneEnquiry";
 import ProductFaq from "./ProductFaq";
 
-// Only the documented battery has a real datasheet. Never expose sample
-// inventory, prices, ratings or purchase buttons when live data is missing.
+// Only the documented battery has a confirmed price and datasheet.
+// Stock and ordering still require the live database.
 const battery = products.find((p) => p.slug === REAL_PRODUCT_SLUG)!;
 
 export default function CatalogGuide({ category, slug }: { category?: Category | null; slug?: string }) {
@@ -32,6 +33,9 @@ export default function CatalogGuide({ category, slug }: { category?: Category |
           <Image src={battery.image} alt={battery.name} width={220} height={220} style={{ objectFit: "contain", maxWidth: "100%" }} />
           <div style={{ flex: "1 1 300px" }}>
             {!detail && <h2 style={css`margin:0;font-size:19px;line-height:1.8`}>{battery.name}</h2>}
+            <p style={css`margin:12px 0;color:#0F5B52;font-size:22px;font-weight:800`}>
+              {fa(battery.price)} تومان
+            </p>
             <p style={css`line-height:2;color:#3D5451`}>{battery.description}</p>
             {!detail && <Link href={`/product/${battery.slug}`} style={css`color:#0F5B52;font-weight:700`}>مشخصات فنی و سؤالات متداول ←</Link>}
           </div>

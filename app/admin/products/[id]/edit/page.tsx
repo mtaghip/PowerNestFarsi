@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { css } from "@/lib/css";
 import { prisma } from "@/lib/prisma";
+import { syncBatteryPrice } from "@/lib/battery-price";
 import { requireAdmin } from "@/lib/require-admin";
 import { updateProductAction } from "@/app/admin/actions";
 import ProductForm from "@/components/admin/ProductForm";
@@ -17,6 +18,7 @@ export default async function EditProductPage({
   const { error } = await searchParams;
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) notFound();
+  await syncBatteryPrice([product]);
 
   return (
     <div style={css`max-width:1180px;margin:0 auto;padding:30px 24px 64px`}>

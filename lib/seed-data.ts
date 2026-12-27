@@ -2,6 +2,7 @@
 // to it — inventing testimonials for a real product you sell would be
 // misleading, so it starts with none.
 export const REAL_PRODUCT_SLUG = "hope-5-5l-a1";
+export const HOPE_PRICE_TOMAN = 235_000_000;
 
 // Slug this product previously used in the catalog. The bootstrap route
 // renames it in place so the existing row is updated rather than orphaned.
@@ -15,7 +16,7 @@ export const products = [
     name: "باتری لیتیومی گرووات مدل Hope 5.5L-A1 ظرفیت ۵.۵ کیلووات ساعت ۱۰۰ آمپر",
     brand: "Growatt",
     category: "باتری لیتیوم",
-    price: 265_000_000,
+    price: HOPE_PRICE_TOMAN,
     rating: 5,
     reviewCount: 0,
     stock: true,
