@@ -128,7 +128,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
 
   const base = siteUrl();
-  const url = `${base}/blog/${post.slug}`;
+  const url = `${base}/blog/${encodeURIComponent(post.slug)}`;
   const article = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",

@@ -1,7 +1,8 @@
+import { HOPE_KEY } from "./public-paths";
 // The only product actually in stock. Placeholder reviews are never attached
 // to it — inventing testimonials for a real product you sell would be
 // misleading, so it starts with none.
-export const REAL_PRODUCT_SLUG = "hope-5-5l-a1";
+export const REAL_PRODUCT_SLUG = HOPE_KEY;
 export const HOPE_PRICE_TOMAN = 235_000_000;
 
 // Slug this product previously used in the catalog. The bootstrap route

@@ -1,3 +1,4 @@
+import { productPath } from "@/lib/public-paths";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/categories";
@@ -11,8 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   // Regenerating the sitemap doesn't mean these pages changed.
   const pages = ["", "shop", "calculator", "consult", "blog"].map((path) => ({ url: `${base}/${path}` }));
-  const categories = CATEGORIES.map(({ slug }) => ({ url: `${base}/shop/${slug}` }));
-  const articles = posts.map(({ slug }) => ({ url: `${base}/blog/${slug}` }));
+  const categories = CATEGORIES.map(({ slug }) => ({ url: `${base}/shop/${encodeURIComponent(slug)}` }));
+  const articles = posts.map(({ slug }) => ({ url: `${base}/blog/${encodeURIComponent(slug)}` }));
 
   let productPages: MetadataRoute.Sitemap;
   try {
@@ -21,12 +22,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       orderBy: { createdAt: "desc" },
     });
     productPages = products.map(({ slug, updatedAt }) => ({
-      url: `${base}/product/${encodeURIComponent(slug)}`,
+      url: `${base}${productPath(slug)}`,
       lastModified: updatedAt,
     }));
   } catch {
     // Only this product has a full, independently maintained offline page.
-    productPages = [{ url: `${base}/product/${REAL_PRODUCT_SLUG}` }];
+    productPages = [{ url: `${base}${productPath(REAL_PRODUCT_SLUG)}` }];
   }
   return [...pages, ...categories, ...productPages, ...articles];
 }

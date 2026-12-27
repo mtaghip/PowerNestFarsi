@@ -1,3 +1,4 @@
+import { LITHIUM_SLUG, routeSlug } from "./public-paths";
 export interface Category {
   /** Persian display name, also the value stored in Product.category. */
   name: string;
@@ -22,7 +23,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     name: "باتری لیتیوم",
-    slug: "lithium-battery",
+    slug: LITHIUM_SLUG,
     heading: "قیمت و خرید باتری لیتیومی خورشیدی برای برق اضطراری",
     summary: "قیمت باتری لیتیومی گرووات و راهنمای انتخاب باتری خورشیدی برای خانه را ببینید. انرژی قابل استفاده، مدت برق‌دهی و سازگاری با اینورتر را مقایسه کنید.",
     image: "/img/prod-bat-wall.png",
@@ -77,7 +78,8 @@ export const CATEGORIES: Category[] = [
 ];
 
 export function categoryBySlug(slug: string): Category | undefined {
-  return CATEGORIES.find((c) => c.slug === slug);
+  const decoded = routeSlug(slug);
+  return CATEGORIES.find((c) => c.slug === decoded);
 }
 
 export function categoryByName(name: string | undefined): Category | undefined {
@@ -90,5 +92,5 @@ export function categoryByName(name: string | undefined): Category | undefined {
  */
 export function categoryHref(name: string): string {
   const c = categoryByName(name);
-  return c ? `/shop/${c.slug}` : "/shop";
+  return c ? `/shop/${encodeURIComponent(c.slug)}` : "/shop";
 }

@@ -1,3 +1,4 @@
+import { COMPATIBILITY_SLUG, HOPE_KEY, LITHIUM_SLUG, RUNTIME_SLUG, productPath, routeSlug } from "./public-paths";
 /**
  * Blog content. Static rather than database-backed: these are long-form
  * articles that change rarely and are edited in the repo, not through the
@@ -35,7 +36,7 @@ export interface BlogPost {
 export const posts: BlogPost[] = [
   {
     id: "p6",
-    slug: "home-backup-battery-runtime",
+    slug: RUNTIME_SLUG,
     cat: "برق اضطراری خانگی",
     read: "۴ دقیقه",
     date: "۱۴۰۵/۱۰/۰۶",
@@ -110,14 +111,14 @@ export const posts: BlogPost[] = [
       },
     ],
     links: [
-      { href: "/product/hope-5-5l-a1", label: "قیمت و مشخصات باتری لیتیومی گرووات Hope 5.5L-A1" },
-      { href: "/blog/growatt-hope-inverter-compatibility", label: "بررسی سازگاری اینورتر با باتری گرووات" },
+      { href: productPath(HOPE_KEY), label: "قیمت و مشخصات باتری لیتیومی گرووات Hope 5.5L-A1" },
+      { href: `/blog/${COMPATIBILITY_SLUG}`, label: "بررسی سازگاری اینورتر با باتری گرووات" },
       { href: "/calculator", label: "محاسبه ظرفیت باتری و تعداد پنل خورشیدی خانه" },
     ],
   },
   {
     id: "p7",
-    slug: "growatt-hope-inverter-compatibility",
+    slug: COMPATIBILITY_SLUG,
     cat: "راهنمای خرید",
     read: "۴ دقیقه",
     date: "۱۴۰۵/۱۰/۰۶",
@@ -189,9 +190,9 @@ export const posts: BlogPost[] = [
       },
     ],
     links: [
-      { href: "/product/hope-5-5l-a1", label: "مشاهده مشخصات و قیمت باتری گرووات Hope 5.5L-A1" },
-      { href: "/shop/lithium-battery", label: "راهنمای خرید باتری لیتیومی خورشیدی" },
-      { href: "/blog/home-backup-battery-runtime", label: "محاسبه زمان برق‌دهی باتری برای وسایل خانه" },
+      { href: productPath(HOPE_KEY), label: "مشاهده مشخصات و قیمت باتری گرووات Hope 5.5L-A1" },
+      { href: `/shop/${LITHIUM_SLUG}`, label: "راهنمای خرید باتری لیتیومی خورشیدی" },
+      { href: `/blog/${RUNTIME_SLUG}`, label: "محاسبه زمان برق‌دهی باتری برای وسایل خانه" },
     ],
   },
   {
@@ -565,5 +566,6 @@ export const posts: BlogPost[] = [
 ];
 
 export function getPost(slug: string): BlogPost | undefined {
-  return posts.find((p) => p.slug === slug);
+  const decoded = routeSlug(slug);
+  return posts.find((p) => p.slug === decoded);
 }

@@ -1,3 +1,4 @@
+import { productPath } from "@/lib/public-paths";
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@prisma/client";
@@ -22,7 +23,7 @@ export default function ProductCard({
       style={css`background:#fff;border:1px solid #E3EAE8;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:.18s`}
     >
       <Link
-        href={`/product/${product.slug}`}
+        href={productPath(product.slug)}
         style={css`position:relative;height:${imgHeight}px;background:#F0F4F3;cursor:pointer;display:block`}
       >
         <Image src={product.image} alt={product.name} fill style={{ objectFit: "cover" }} sizes="(max-width: 768px) 100vw, 25vw" />
@@ -39,7 +40,7 @@ export default function ProductCard({
           {product.brand} · {product.category}
         </div>
         <Link
-          href={`/product/${product.slug}`}
+          href={productPath(product.slug)}
           style={css`font-size:14.5px;font-weight:600;line-height:1.65;cursor:pointer;min-height:48px;color:#12211F`}
         >
           {product.name}

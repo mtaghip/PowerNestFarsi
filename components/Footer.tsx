@@ -1,3 +1,4 @@
+import { LITHIUM_SLUG } from "@/lib/public-paths";
 import Link from "next/link";
 import { css } from "@/lib/css";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164 } from "@/lib/contact";
@@ -43,7 +44,7 @@ export default function Footer() {
             <Link href="/shop/inverter" style={css`color:#BFD9D4`}>
               اینورتر
             </Link>
-            <Link href="/shop/lithium-battery" style={css`color:#BFD9D4`}>
+            <Link href={`/shop/${LITHIUM_SLUG}`} style={css`color:#BFD9D4`}>
               باتری لیتیوم
             </Link>
             <Link href="/shop/solar-package" style={css`color:#BFD9D4`}>

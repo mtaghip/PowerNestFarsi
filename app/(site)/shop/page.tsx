@@ -27,7 +27,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     const rest = new URLSearchParams();
     for (const [k, v] of Object.entries(sp)) if (v && k !== "cat") rest.set(k, v);
     const qs = rest.toString();
-    const base = category ? `/shop/${category.slug}` : "/shop";
+    const base = category ? `/shop/${encodeURIComponent(category.slug)}` : "/shop";
     permanentRedirect(qs ? `${base}?${qs}` : base);
   }
 

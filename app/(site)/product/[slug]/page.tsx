@@ -1,3 +1,4 @@
+import { COMPATIBILITY_SLUG, RUNTIME_SLUG, productKey, productPath } from "@/lib/public-paths";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,7 +26,7 @@ const getProduct = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = productKey((await params).slug);
   const result = await getProduct(slug);
   const isHope = slug === REAL_PRODUCT_SLUG;
   const product = result === undefined && isHope ? battery : result;
@@ -41,11 +42,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title,
     description,
-    alternates: { canonical: `/product/${product.slug}` },
+    alternates: { canonical: productPath(product.slug) },
     openGraph: {
       title,
       description,
-      url: `/product/${product.slug}`,
+      url: productPath(product.slug),
       siteName: "آشیانه انرژی",
       locale: "fa_IR",
       type: "website",
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+  const slug = productKey((await params).slug);
   const result = await getProduct(slug);
   if (result === null) notFound();
   if (result === undefined && slug !== REAL_PRODUCT_SLUG) {
@@ -94,7 +95,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   }
 
   const base = siteUrl();
-  const url = `${base}/product/${product.slug}`;
+  const url = `${base}${productPath(product.slug)}`;
   const categoryUrl = `${base}${categoryHref(product.category)}`;
 
   // schema.org Product, which is what lets Google show price and availability
@@ -204,8 +205,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             توان راه‌اندازی یخچال یا پمپ را هم جداگانه بررسی کنید.
           </p>
           <div style={css`display:flex;flex-wrap:wrap;gap:12px 28px;font-weight:700`}>
-            <Link href="/blog/home-backup-battery-runtime">جدول زمان برق‌دهی باتری برای وسایل خانه ←</Link>
-            <Link href="/blog/growatt-hope-inverter-compatibility">بررسی سازگاری باتری با اینورتر ←</Link>
+            <Link href={`/blog/${RUNTIME_SLUG}`}>جدول زمان برق‌دهی باتری برای وسایل خانه ←</Link>
+            <Link href={`/blog/${COMPATIBILITY_SLUG}`}>بررسی سازگاری باتری با اینورتر ←</Link>
             <Link href="/calculator">محاسبه ظرفیت سیستم خورشیدی ←</Link>
           </div>
         </section>

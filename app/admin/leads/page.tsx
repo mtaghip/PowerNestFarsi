@@ -1,3 +1,4 @@
+import { productPath } from "@/lib/public-paths";
 import Link from "next/link";
 import { css } from "@/lib/css";
 import { faNum, faDateTime } from "@/lib/format";
@@ -102,12 +103,12 @@ export default async function AdminLeadsPage({
                 {lead.company && <span style={css`color:#5E7370`}>شرکت: {lead.company}</span>}
               </div>
 
-              {productName ? (
+              {productName && lead.productSlug ? (
                 <div
                   style={css`background:#F6F8F7;border:1px solid #E3EAE8;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px`}
                 >
                   <span style={css`color:#7C8F8C`}>درباره محصول: </span>
-                  <Link href={`/product/${lead.productSlug}`} style={css`font-weight:600;color:#0F5B52`}>
+                  <Link href={productPath(lead.productSlug)} style={css`font-weight:600;color:#0F5B52`}>
                     {productName}
                   </Link>
                 </div>

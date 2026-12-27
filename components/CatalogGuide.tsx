@@ -1,3 +1,4 @@
+import { productPath } from "@/lib/public-paths";
 import Image from "next/image";
 import Link from "next/link";
 import { CATEGORIES, type Category } from "@/lib/categories";
@@ -11,7 +12,7 @@ import CategoryGuide from "./CategoryGuide";
 const battery = products.find((p) => p.slug === REAL_PRODUCT_SLUG)!;
 
 export function BatterySummary({ detail = false }: { detail?: boolean }) {
-  const href = `/product/${battery.slug}`;
+  const href = productPath(battery.slug);
   return (
     <div style={css`display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;background:white;padding:24px;border:1px solid #E3EAE8;border-radius:18px`}>
       <Image src={battery.image} alt="باتری لیتیومی گرووات Hope 5.5L-A1" width={240} height={240} priority={detail} style={{ objectFit: "contain", maxWidth: "100%" }} />
