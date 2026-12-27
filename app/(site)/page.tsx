@@ -4,6 +4,7 @@ import Image from "next/image";
 import { css } from "@/lib/css";
 import { faNum } from "@/lib/format";
 import { getCatalog } from "@/lib/storefront";
+import { BatterySummary } from "@/components/CatalogGuide";
 import PhoneEnquiry from "@/components/PhoneEnquiry";
 import { CATEGORIES } from "@/lib/categories";
 import { posts } from "@/lib/blog";
@@ -232,7 +233,12 @@ export default async function HomePage() {
             <ProductCard key={p.id} product={p} variant="featured" />
           ))}
         </div>
-      </section> : <PhoneEnquiry />}
+      </section> : (
+        <section className="r-pad" style={css`max-width:1100px;margin:0 auto;padding:48px 24px 0`}>
+          <BatterySummary />
+          <PhoneEnquiry />
+        </section>
+      )}
 
       <section className="r-pad" style={css`max-width:1280px;margin:0 auto;padding:52px 24px 0`}>
         <div className="r-cards-4" style={css`display:grid;grid-template-columns:repeat(4,1fr);gap:16px`}>

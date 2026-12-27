@@ -36,7 +36,17 @@ export default async function ConsultPage({
         where: { slug: productSlug },
         select: { slug: true, name: true, brand: true },
       }).catch(unavailable);
-  if (product === undefined) return <PhoneEnquiry title="برای مشاوره تلفنی با ما تماس بگیرید" />;
+  if (product === undefined) {
+    return (
+      <section className="r-pad" style={css`max-width:920px;margin:0 auto;padding:48px 24px;line-height:2`}>
+        <h1 style={css`font-size:26px`}>مشاوره خرید باتری، اینورتر و سیستم خورشیدی</h1>
+        <p>برای برآورد ظرفیت سیستم، شهر محل نصب، مصرف ماهانه برق و ساعت‌های معمول قطعی را آماده کنید. توان وسایلی را که باید هنگام قطعی روشن بمانند هم یادداشت کنید.</p>
+        <p>اگر اینورتر دارید، مدل دقیق و ولتاژ ورودی باتری را از روی برچسب دستگاه بخوانید تا کارشناس امکان استفاده از باتری لیتیومی را بررسی کند.</p>
+        <PhoneEnquiry title="مشاوره و استعلام قیمت تلفنی" />
+        <p>ساعات پاسخ‌گویی · {OFFICE_HOURS}</p>
+      </section>
+    );
+  }
 
   return (
     <div className="r-pad" style={css`max-width:1080px;margin:0 auto;padding:34px 24px 64px`}>

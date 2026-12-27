@@ -3,57 +3,30 @@ import { prisma } from "@/lib/prisma";
 import { CATEGORIES } from "@/lib/categories";
 import { posts } from "@/lib/blog";
 import { siteUrl } from "@/lib/site-url";
+import { REAL_PRODUCT_SLUG } from "@/lib/seed-data";
 
-// Regenerate at most once an hour rather than on every crawler hit.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const now = new Date();
+  // Regenerating the sitemap doesn't mean these pages changed.
+  const pages = ["", "shop", "calculator", "consult", "blog"].map((path) => ({ url: `${base}/${path}` }));
+  const categories = CATEGORIES.map(({ slug }) => ({ url: `${base}/shop/${slug}` }));
+  const articles = posts.map(({ slug }) => ({ url: `${base}/blog/${slug}` }));
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${base}/shop`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${base}/calculator`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${base}/consult`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
-  ];
-
-  // Category pages, each with its own clean URL.
-  const categoryPages: MetadataRoute.Sitemap = CATEGORIES.map((c) => ({
-    url: `${base}/shop/${c.slug}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  // Blog articles. Static content, so no database round trip.
-  const blogPages: MetadataRoute.Sitemap = posts.map((p) => ({
-    url: `${base}/blog/${p.slug}`,
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
-
-  // A database hiccup must not take the whole sitemap down — serve the
-  // static entries rather than returning an error to the crawler.
-  let productPages: MetadataRoute.Sitemap = [];
+  let productPages: MetadataRoute.Sitemap;
   try {
     const products = await prisma.product.findMany({
       select: { slug: true, updatedAt: true },
       orderBy: { createdAt: "desc" },
     });
-    productPages = products.map((p) => ({
-      url: `${base}/product/${p.slug}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly",
-      priority: 0.8,
+    productPages = products.map(({ slug, updatedAt }) => ({
+      url: `${base}/product/${encodeURIComponent(slug)}`,
+      lastModified: updatedAt,
     }));
   } catch {
-    productPages = [];
+    // Only this product has a full, independently maintained offline page.
+    productPages = [{ url: `${base}/product/${REAL_PRODUCT_SLUG}` }];
   }
-
-  // /cart, /compare, /admin/* and /api/* are deliberately absent: they are
-  // per-visitor, client-state-only, or private.
-  return [...staticPages, ...categoryPages, ...productPages, ...blogPages];
+  return [...pages, ...categories, ...productPages, ...articles];
 }

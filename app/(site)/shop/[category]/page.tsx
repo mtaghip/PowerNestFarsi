@@ -10,9 +10,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const category = categoryBySlug(slug);
   if (!category) return { title: "دسته‌بندی پیدا نشد | آشیانه انرژی" };
 
+  const title = `${category.heading} | آشیانه انرژی`;
+  const description = category.summary;
   return {
-    title: `خرید ${category.name} | قیمت و مشخصات | آشیانه انرژی`,
-    description: `خرید ${category.name} با گارانتی رسمی، مشخصات فنی کامل و مشاوره رایگان انتخاب. ارسال به سراسر ایران.`,
+    title,
+    description,
+    openGraph: {
+      title, description, url: `/shop/${category.slug}`, locale: "fa_IR", siteName: "آشیانه انرژی",
+      images: [{ url: category.image, alt: category.name }],
+    },
     // Every filter and sort order of a category points at the category itself.
     alternates: { canonical: `/shop/${category.slug}` },
     ...(sp.q?.trim() ? { robots: { index: false, follow: true } } : {}),

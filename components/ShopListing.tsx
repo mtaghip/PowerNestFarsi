@@ -2,6 +2,7 @@ import Link from "next/link";
 import { css } from "@/lib/css";
 import { faNum } from "@/lib/format";
 import { getCatalog } from "@/lib/storefront";
+import CategoryGuide from "@/components/CategoryGuide";
 import CatalogGuide from "@/components/CatalogGuide";
 import { CATEGORIES, type Category } from "@/lib/categories";
 import ProductCard from "@/components/ProductCard";
@@ -87,13 +88,15 @@ export default async function ShopListing({ category, sp }: { category: Category
         {" / "}
         {catLabel}
       </nav>
-      {category && (
+      {category ? (
         <div style={css`margin-bottom:22px`}>
-          <h1 style={css`margin:0 0 10px;font-size:27px;font-weight:800`}>{category.name}</h1>
+          <h1 style={css`margin:0 0 10px;font-size:27px;font-weight:800`}>{category.heading}</h1>
           <p style={css`margin:0;font-size:14.5px;line-height:2;color:#5E7370;max-width:820px;text-wrap:pretty`}>
             {category.intro}
           </p>
         </div>
+      ) : (
+        <h1 style={css`margin:0 0 22px;font-size:27px;font-weight:800`}>فروشگاه تجهیزات انرژی خورشیدی و بادی</h1>
       )}
       <div className="r-split" style={css`display:grid;grid-template-columns:288px minmax(0,1fr);gap:24px;align-items:start`}>
         <aside className="r-filters" style={css`display:grid;gap:14px`}>
@@ -198,6 +201,7 @@ export default async function ShopListing({ category, sp }: { category: Category
           )}
         </div>
       </div>
+      {category && <CategoryGuide category={category} />}
     </div>
   );
 }

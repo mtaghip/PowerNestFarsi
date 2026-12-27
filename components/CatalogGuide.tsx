@@ -4,46 +4,56 @@ import { CATEGORIES, type Category } from "@/lib/categories";
 import { css } from "@/lib/css";
 import { fa } from "@/lib/format";
 import { products, REAL_PRODUCT_SLUG } from "@/lib/seed-data";
-import { getProductFaq } from "@/lib/product-faq";
 import PhoneEnquiry from "./PhoneEnquiry";
-import ProductFaq from "./ProductFaq";
+import CategoryGuide from "./CategoryGuide";
 
-// Only the documented battery has a confirmed price and datasheet.
-// Stock and ordering still require the live database.
+// This is the only verified product when the live catalogue is unavailable.
 const battery = products.find((p) => p.slug === REAL_PRODUCT_SLUG)!;
 
-export default function CatalogGuide({ category, slug }: { category?: Category | null; slug?: string }) {
-  const detail = slug === battery.slug;
-  const showBattery = detail || (slug === undefined && (!category || category.name === battery.category));
+export function BatterySummary({ detail = false }: { detail?: boolean }) {
+  const href = `/product/${battery.slug}`;
+  return (
+    <div style={css`display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;background:white;padding:24px;border:1px solid #E3EAE8;border-radius:18px`}>
+      <Image src={battery.image} alt="باتری لیتیومی گرووات Hope 5.5L-A1" width={240} height={240} priority={detail} style={{ objectFit: "contain", maxWidth: "100%" }} />
+      <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+        {detail ? (
+          <h1 style={css`margin:0;font-size:25px;line-height:1.7`}>{battery.name}</h1>
+        ) : (
+          <h2 style={css`margin:0;font-size:20px;line-height:1.8`}><Link href={href}>{battery.name}</Link></h2>
+        )}
+        <p style={css`margin:12px 0;color:#0F5B52;font-size:22px;font-weight:800`}>
+          {fa(battery.price)} تومان
+        </p>
+        <p style={css`line-height:2;color:#3D5451`}>
+          {detail ? battery.description : "برای برق اضطراری خانه، ظرفیت قابل استفاده این باتری ۵٫۱۲ کیلووات‌ساعت است. پیش از خرید، مصرف وسایل ضروری و سازگاری اینورتر خود را بررسی کنید."}
+        </p>
+        {detail ? (
+          <p style={css`margin:8px 0 0;color:#4C6360`}>برای تأیید موجودی و ثبت سفارش تلفنی با فروش تماس بگیرید.</p>
+        ) : (
+          <Link href={href} style={css`font-weight:700`}>مشخصات باتری گرووات و محاسبه زمان برق‌دهی ←</Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function CatalogGuide({ category }: { category: Category | null }) {
   return (
     <div className="r-pad" style={css`max-width:1028px;margin:0 auto;padding:36px 24px 60px`}>
       <h1 style={css`font-size:25px;line-height:1.7;margin:0 0 16px`}>
-        {detail ? battery.name : category?.name ?? "راهنمای خرید تجهیزات انرژی"}
+        {category?.heading ?? "فروشگاه تجهیزات انرژی خورشیدی و بادی"}
       </h1>
-      {category && <p style={css`line-height:2;color:#3D5451`}>{category.intro}</p>}
-      {!slug && !category && (
-        <nav style={css`display:flex;flex-wrap:wrap;gap:10px`}>
+      {category ? <p style={css`line-height:2;color:#3D5451`}>{category.intro}</p> : (
+        <nav aria-label="دسته‌بندی محصولات" style={css`display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px`}>
           {CATEGORIES.map((c) => (
             <Link key={c.slug} href={`/shop/${c.slug}`} style={css`padding:10px 14px;background:white;border:1px solid #CBD9D6;border-radius:12px`}>{c.name}</Link>
           ))}
         </nav>
       )}
-      {showBattery && (
-        <div style={css`display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:24px;background:white;padding:24px;border:1px solid #E3EAE8;border-radius:18px`}>
-          <Image src={battery.image} alt={battery.name} width={220} height={220} style={{ objectFit: "contain", maxWidth: "100%" }} />
-          <div style={{ flex: "1 1 300px" }}>
-            {!detail && <h2 style={css`margin:0;font-size:19px;line-height:1.8`}>{battery.name}</h2>}
-            <p style={css`margin:12px 0;color:#0F5B52;font-size:22px;font-weight:800`}>
-              {fa(battery.price)} تومان
-            </p>
-            <p style={css`line-height:2;color:#3D5451`}>{battery.description}</p>
-            {!detail && <Link href={`/product/${battery.slug}`} style={css`color:#0F5B52;font-weight:700`}>مشخصات فنی و سؤالات متداول ←</Link>}
-          </div>
-        </div>
-      )}
+      {(!category || category.name === battery.category) && <BatterySummary />}
       <PhoneEnquiry />
-      {detail && <ProductFaq items={getProductFaq(battery.slug)} title="سؤالات متداول" />}
-      <Link href="/calculator" style={css`color:#0F5B52;font-weight:700`}>محاسبه ظرفیت سیستم خورشیدی ←</Link>
+      {category && <CategoryGuide category={category} />}
+      <Link href="/calculator" style={css`display:inline-block;margin-top:24px;color:#0F5B52;font-weight:700`}>محاسبه ظرفیت سیستم خورشیدی ←</Link>
     </div>
   );
 }

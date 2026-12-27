@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { jsonLd } from "@/lib/json-ld";
+import { siteUrl } from "@/lib/site-url";
 import { css } from "@/lib/css";
 import { posts, getPost, type BlogBlock } from "@/lib/blog";
 
@@ -29,7 +31,10 @@ export async function generateMetadata({
       title: post.title,
       description: post.desc,
       type: "article",
-      images: [post.image],
+      locale: "fa_IR",
+      url: `/blog/${post.slug}`,
+      publishedTime: post.published,
+      images: [{ url: post.image, alt: post.title }],
     },
   };
 }
@@ -122,7 +127,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = getPost(slug);
   if (!post) notFound();
 
-  const related = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const base = siteUrl();
+  const url = `${base}/blog/${post.slug}`;
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    mainEntityOfPage: url,
+    headline: post.title,
+    description: post.desc,
+    articleSection: post.cat,
+    datePublished: post.published,
+    image: [new URL(post.image, base).href],
+    inLanguage: "fa-IR",
+    publisher: { "@type": "Organization", name: "آشیانه انرژی", url: base },
+  };
+  const related = posts.filter((p) => p.slug !== post.slug && !post.links?.some((link) => link.href === `/blog/${p.slug}`)).slice(0, 3);
 
   return (
     <div className="r-pad" style={css`max-width:820px;margin:0 auto;padding:26px 24px 64px`}>
@@ -138,6 +157,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </div>
 
       <article>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(article) }} />
         <div style={css`display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px`}>
           <span
             style={css`background:#E8F2F0;color:#0F5B52;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:6px`}
@@ -145,7 +165,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {post.cat}
           </span>
           <span style={css`font-size:12.5px;color:#7C8F8C`}>
-            {post.read} مطالعه · {post.date}
+            {post.read} مطالعه · <time dateTime={post.published}>{post.date}</time>
           </span>
         </div>
 
@@ -174,6 +194,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <Block key={i} block={block} />
           ))}
         </div>
+        {post.links && (
+          <nav aria-label="راهنما و مشخصات مرتبط" style={css`display:grid;gap:10px;padding:20px 24px;background:#fff;border:1px solid #E3EAE8;border-radius:16px;line-height:1.9`}>
+            {post.links.map((link) => (
+              <Link key={link.href} href={link.href} style={css`font-weight:600;color:#0F5B52`}>{link.label} ←</Link>
+            ))}
+          </nav>
+        )}
       </article>
 
       <div
