@@ -100,11 +100,13 @@ export default function Footer() {
           </div>
           {/* eNAMAD checks the referring origin on both the logo and the certificate. */}
           <a
+            id="enamad"
             referrerPolicy="origin"
             target="_blank"
             href={`https://trustseal.enamad.ir/?${ENAMAD_QUERY}`}
-            style={css`display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:128px;max-width:100%;min-height:44px;margin-top:16px;padding:8px;border-radius:10px;background:#fff;color:#0A3F39;font-size:12px;font-weight:700`}
+            style={css`display:inline-flex;flex-direction:column;align-items:center;max-width:100%;margin-top:18px;padding:12px 20px;border-radius:10px;background:#fff;color:#0A3F39;font-size:14px;font-weight:700;text-align:center;scroll-margin-top:160px`}
           >
+            <span>نماد اعتماد الکترونیکی</span>
             {/* eslint-disable-next-line @next/next/no-img-element -- Load the official seal directly from eNAMAD. */}
             <img
               referrerPolicy="origin"
@@ -113,7 +115,9 @@ export default function Footer() {
               style={{ cursor: "pointer" }}
               {...{ code: ENAMAD_CODE }}
             />
-            <span>استعلام اینماد <span aria-hidden="true">↗</span></span>
+            <span style={css`margin-top:6px;color:#0F5B52;text-decoration:underline;text-underline-offset:3px`}>
+              استعلام اینماد <span aria-hidden="true">↗</span>
+            </span>
           </a>
         </div>
       </div>

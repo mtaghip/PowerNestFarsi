@@ -33,6 +33,13 @@ export default function Header({ cartCount }: { cartCount: number | undefined })
           <span className="r-hide-md" style={css`color:#F0F7F5;white-space:nowrap`}>
             ارسال به سراسر ایران و منطقه · تسویه ریالی و ارزی
           </span>
+          <a
+            href="#enamad"
+            onClick={closeMenu}
+            style={css`display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:700;padding:9px 0;margin:-9px 0`}
+          >
+            اینماد <span aria-hidden="true" style={css`color:#FFBF42`}>↓</span>
+          </a>
           <span style={css`flex:1`}></span>
           <a href={`tel:${SUPPORT_PHONE_E164}`} style={css`white-space:nowrap;color:inherit`}>
             پشتیبانی فنی: <bdi dir="ltr" style={css`color:#EFA00B;font-weight:600;letter-spacing:.5px`}>{SUPPORT_PHONE_DISPLAY}</bdi>

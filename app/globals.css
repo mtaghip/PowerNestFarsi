@@ -173,6 +173,12 @@ img {
   }
 }
 
+#enamad:target,
+#enamad:focus-visible {
+  outline: 3px solid #efa00b;
+  outline-offset: 4px;
+}
+
 /* Footer link columns: 4 -> 2 -> 1. */
 @media (max-width: 820px) {
   .r-footer {
