@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description:
     "فروش تجهیزات انرژی خورشیدی و بادی: باتری لیتیوم، اینورتر هیبرید و آنگرید، پکیج کامل خورشیدی، با طراحی رایگان سیستم، نصب توسط تیم مجاز و ارسال به سراسر ایران.",
   alternates: { canonical: "/" },
-  other: { enamad: "21809669" },
+  other: { enamad: ["21809669", "۲۱۸۰۹۶۶۹"] },
 };
 
 const FEATURED_SLUGS = ["hope-5-5l-a1", "pkg-3", "inv-hyb-5", "ev-11"];
