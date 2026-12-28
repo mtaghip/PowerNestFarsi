@@ -3,6 +3,9 @@ import Link from "next/link";
 import { css } from "@/lib/css";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_E164 } from "@/lib/contact";
 
+const ENAMAD_CODE = "fKoLKjph9E4CkR5F4wRs0zZNBPD5G1NW";
+const ENAMAD_QUERY = `id=9527359&Code=${ENAMAD_CODE}`;
+
 export default function Footer() {
   return (
     <footer style={css`background:#0A3F39;color:#BFD9D4;margin-top:auto`}>
@@ -95,6 +98,23 @@ export default function Footer() {
             <span>تهران، خیابان مطهری، پلاک ۱۴۲</span>
             <span>شنبه تا چهارشنبه ۹ تا ۱۸</span>
           </div>
+          {/* eNAMAD checks the referring origin on both the logo and the certificate. */}
+          <a
+            referrerPolicy="origin"
+            target="_blank"
+            href={`https://trustseal.enamad.ir/?${ENAMAD_QUERY}`}
+            style={css`display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:128px;max-width:100%;min-height:44px;margin-top:16px;padding:8px;border-radius:10px;background:#fff;color:#0A3F39;font-size:12px;font-weight:700`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- Load the official seal directly from eNAMAD. */}
+            <img
+              referrerPolicy="origin"
+              src={`https://trustseal.enamad.ir/logo.aspx?${ENAMAD_QUERY}`}
+              alt=""
+              style={{ cursor: "pointer" }}
+              {...{ code: ENAMAD_CODE }}
+            />
+            <span>استعلام اینماد <span aria-hidden="true">↗</span></span>
+          </a>
         </div>
       </div>
       <div style={css`border-top:1px solid #1D6259`}>
